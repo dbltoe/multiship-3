@@ -28,7 +28,7 @@
 //
 // Original plugin Copyright (C) 2014-2019, Vinos de Frutas Tropicales (lat9)
 // Converted to the array-based lang.*.php format in v3.0.0,
-//   Copyright (C) 2026 My Zen Cart Host (dbltoe)
+//   Copyright (C) 2026 myZenCartZone.com (dbltoe)
 // @license  https://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU General Public License v2.0
 //
 $define = [

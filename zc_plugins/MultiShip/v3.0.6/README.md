@@ -1,6 +1,6 @@
 # Multiple Ship-To Addresses
 
-Version 3.0.6 · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by My Zen Cart Host (dbltoe)
+Version 3.0.6 · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
 
 One order, two or more delivery addresses: each address quoted, taxed, tracked and status-updated on its own, while the customer pays once.
 
@@ -487,4 +487,4 @@ Released 2014-01-28.
 
 ## License
 
-Multiple Ship-To Addresses is free software under the GNU General Public License, version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html); the full text is in `LICENSE.txt`. Copyright © 2026 My Zen Cart Host (dbltoe).
+Multiple Ship-To Addresses is free software under the GNU General Public License, version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html); the full text is in `LICENSE.txt`. Copyright © 2026 myZenCartZone.com (dbltoe).

@@ -101,7 +101,7 @@ check(strpos($readme, "\r") === false, 'README.md uses LF line endings');
 // 2. The top block, the version and the paths it quotes.
 //
 check(($readme_lines[0] ?? '') === '# Multiple Ship-To Addresses' && ($readme_lines[1] ?? 'x') === '', 'it opens with the plugin\'s name');
-check(($readme_lines[2] ?? '') === 'Version ' . substr($ver, 1) . ' · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by My Zen Cart Host (dbltoe)', 'its second line states version ' . substr($ver, 1) . ', the Zen Cart and PHP range, the license and the author');
+check(($readme_lines[2] ?? '') === 'Version ' . substr($ver, 1) . ' · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)', 'its second line states version ' . substr($ver, 1) . ', the Zen Cart and PHP range, the license and the author');
 $manifest_src = (string)file_get_contents($ver_dir . '/manifest.php');
 check(strpos($manifest_src, "'zcVersions' => ['v2.0.0', 'v2.0.1', 'v2.1.0', 'v2.2.0', 'v2.2.1', 'v2.2.2', 'v2.3.0', 'v3.0.0'],") !== false, 'the Zen Cart range it states is the manifest\'s (v2.0.0 through v3.0.0)');
 check(preg_match_all('~zc_plugins/MultiShip/(v[0-9.]+)~', $readme, $m) > 0 && array_unique($m[1]) === [$ver], 'every path it quotes uses this version folder');
@@ -246,7 +246,7 @@ if ($a === false || $b === false) {
 $manifest = require $ver_dir . '/manifest.php';
 $desc = $manifest['pluginDescription'];
 check($manifest['pluginVersion'] === $ver, 'pluginVersion matches the folder: ' . $manifest['pluginVersion']);
-check($manifest['pluginAuthor'] === 'My Zen Cart Host (dbltoe)', 'the author is My Zen Cart Host (dbltoe)');
+check($manifest['pluginAuthor'] === 'myZenCartZone.com (dbltoe)', 'the author is myZenCartZone.com (dbltoe)');
 check(strpos($desc, '<a href="index.php?cmd=multiship_readme" target="_blank" rel="noopener noreferrer" class="btn btn-primary" role="button"') !== false, 'ReadMe opens index.php?cmd=multiship_readme in its own window, noopener noreferrer');
 check(strpos($desc, 'readme.html') === false && strpos($desc, 'zc_plugins/') === false && strpos($desc, '/docs/') === false, 'the description links no public file');
 check(strpos($manifest_src, 'zc_plugins/MultiShip/v') === false && strpos($manifest_src, 'DIR_WS_CATALOG') === false && strpos($manifest_src, '/docs/') === false, 'no version-folder path is built in the manifest');

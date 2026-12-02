@@ -3,7 +3,7 @@
 // Multiple Ship-To Addresses, encapsulated-plugin manifest.
 //
 // Original plugin Copyright (C) 2014-2019, Vinos de Frutas Tropicales (lat9)
-// v3.0.0 encapsulated packaging Copyright (C) 2026 My Zen Cart Host (dbltoe)
+// v3.0.0 encapsulated packaging Copyright (C) 2026 myZenCartZone.com (dbltoe)
 // @license  https://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU General Public License v2.0
 //
 
@@ -171,7 +171,7 @@ return [
         . 'different addresses, splitting the order into per-address sub-orders that can be '
         . 'tracked and status-updated independently in the admin.'
         . $multiship_links,
-    'pluginAuthor' => 'My Zen Cart Host (dbltoe)',
+    'pluginAuthor' => 'myZenCartZone.com (dbltoe)',
     // Stored as plugin_control.zc_contrib_id and sent to zen-cart.com to check for newer
     // releases. Must match the id in $multiship_download above; see the note there for what a
     // wrong value costs.
