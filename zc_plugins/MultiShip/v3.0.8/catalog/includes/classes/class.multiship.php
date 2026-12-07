@@ -768,6 +768,7 @@ class multiship extends base
         $order->info['total'] = $this->totals['ot_total'] ?? 0;
         $order->info['tax'] = $this->totals['ot_tax'] ?? 0;
         $order->info['shipping_cost'] = $this->totals['ot_shipping'] ?? 0;
+        $order->info['shipping_tax'] = $this->getShippingTaxTotal();
 
         // -----
         // Loop through each of the sub-orders to update the order's multi-ship tax groups.
@@ -786,6 +787,26 @@ class multiship extends base
             }
         }
         $this->debugLog("updateOrdersTotalAndTaxes, on exit: " . json_encode($order->info));
+    }
+
+    // -----
+    // v3.0.8: the tax charged on shipping across all of the order's sub-orders.
+    //
+    // The order's tax and total already include this amount, but the order's separate
+    // 'shipping_tax' figure was left at zero on a split order, because ot_shipping is told to
+    // apply no tax of its own (see updateShippingTaxInfo). A payment module that builds a cost
+    // breakdown from that figure, as PayPal RESTful does, then found its breakdown short of
+    // the order's total by the shipping tax and sent the payment without items or a breakdown.
+    //
+    public function getShippingTaxTotal(): float
+    {
+        $shipping_tax_total = 0.0;
+        if (!empty($this->details) && is_array($this->details)) {
+            foreach ($this->details as $info) {
+                $shipping_tax_total += (float)($info['info']['shipping_tax'] ?? 0);
+            }
+        }
+        return $shipping_tax_total;
     }
 
     // -----
@@ -1580,6 +1601,15 @@ class multiship extends base
             //
             $multiship_shipping = (float)($this->totals['ot_shipping'] ?? 0);
             $order = $GLOBALS['order'];
+
+            // -----
+            // v3.0.8: ot_shipping adds its own (zero) tax to this figure next, so the order
+            // leaves the order-totals carrying the sub-orders' shipping tax. It's set, not
+            // added, so a second pass through the order-totals can't double it.
+            //
+            if (is_object($order)) {
+                $order->info['shipping_tax'] = $this->getShippingTaxTotal();
+            }
             if ($multiship_shipping > 0 && is_object($order) && (float)($order->info['shipping_cost'] ?? 0) <= 0) {
                 $this->debugLog("updateShippingTaxInfo: ot_shipping made the parent order free on the whole cart; restoring the sub-orders' $multiship_shipping.");
                 $order->info['shipping_cost'] = $multiship_shipping;

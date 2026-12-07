@@ -1,6 +1,6 @@
 # Multiple Ship-To Addresses
 
-Version 3.0.7 · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
+Version 3.0.8 · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
 
 One order, two or more delivery addresses: each address quoted, taxed, tracked and status-updated on its own, while the customer pays once.
 
@@ -111,7 +111,7 @@ When a customer has placed an order with *Multiple Ship-To Addresses*, that orde
 There are no core-file overwrites and no template overrides. You should still back up your database and files before installing anything, but there is nothing to merge.
 
 1. Unzip the plugin's package.
-2. Copy the `zc_plugins/MultiShip` folder into your store's `zc_plugins` directory, so that you end up with `/zc_plugins/MultiShip/v3.0.7/` containing `manifest.php`. Nothing goes anywhere else — do not copy anything into `/includes/` or into your admin directory.
+2. Copy the `zc_plugins/MultiShip` folder into your store's `zc_plugins` directory, so that you end up with `/zc_plugins/MultiShip/v3.0.8/` containing `manifest.php`. Nothing goes anywhere else — do not copy anything into `/includes/` or into your admin directory.
 3. Sign in to your Zen Cart admin and go to *Modules → Plugin Manager*.
 4. Find **Multiple Ship-To Addresses** in the list and click **Install**. This creates the tables, adds the configuration settings and registers the invoice and packing-slip pages.
 5. Go to *Configuration → Multiple Ship-to Addresses* (or click **Settings** beside the plugin in the Plugin Manager) and review the settings described under Zen Cart Admin Interfaces, above. The defaults are usable as they stand; there is no enable switch to find, because installing the plugin is what enables it.
@@ -167,6 +167,16 @@ This plugin is free. If it has saved you time or money, a donation is always wel
 ## Changelog
 
 File lists in the older entries are marked [+] added, [-] removed, [template] a file in your active template, and [core] a Zen Cart core file.
+
+### v3.0.8
+
+Released 2026-12-07.
+
+- **Fixed: on a store that taxes shipping, a split order paid through PayPal RESTful reached PayPal without its item list or cost breakdown.** The order's tax and total were right, and the customer was charged the right amount. But the order's separate shipping-tax figure was left at zero on a split order, so the payment module's breakdown came up short of the total by the tax on shipping. PayPal RESTful then sent the total alone and emailed the store owner about a discrepancy. The order now carries the shipping tax of all its addresses added together.
+- One-address orders and stores that don't tax shipping aren't affected.
+- Nothing changes in the settings.
+
+Upgrading: put the v3.0.8 folder beside the old one and click **Upgrade** in Admin > Modules > Plugin Manager. Your settings and your multiship orders are kept.
 
 ### v3.0.7
 

@@ -282,4 +282,14 @@ $count_at = strpos($grid_src, "\$total_count = \$_SESSION['cart']->count_content
 $quote_at = strpos($grid_src, '$shipping_modules->quote(');
 check($weight_at !== false && $count_at !== false && $quote_at !== false && $weight_at < $quote_at && $count_at < $quote_at, 'checkout_multiship sets $total_weight and $total_count before its first shipping quote');
 
+// -----
+// 8. v3.0.8: a split order carries its sub-orders' shipping tax in $order->info['shipping_tax'].
+// It was left at 0, so PayPal RESTful's cost breakdown fell short of the order's total by the
+// tax on shipping and the payment went to PayPal without items or a breakdown (found on a live
+// store that taxes shipping, 2026-12-07). The figure is assigned, never added, in both places.
+//
+check(strpos($ms_src, 'public function getShippingTaxTotal(): float') !== false, 'class.multiship.php sums the sub-orders\' shipping tax');
+check(substr_count($ms_src, "\$order->info['shipping_tax'] = \$this->getShippingTaxTotal();") === 2, 'the parent order is given that shipping tax where its totals are set and inside ot_shipping');
+check(preg_match('/info\[\'shipping_tax\'\]\s*\+=/', $ms_src) === 0, 'the parent order\'s shipping tax is never accumulated');
+
 finish();
