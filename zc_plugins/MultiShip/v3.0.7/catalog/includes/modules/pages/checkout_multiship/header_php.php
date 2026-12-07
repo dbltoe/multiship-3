@@ -133,6 +133,15 @@ require_once DIR_WS_CLASSES . 'shipping.php';
 if (empty($_SESSION['sendto'])) {
     $_SESSION['sendto'] = $_SESSION['customer_default_address_id'];
 }
+// -----
+// v3.0.7: the shipping class weighs the package from these globals, as core sets them at
+// checkout_shipping/header_php.php. Without them every carrier was asked to price the tare
+// alone; a store with no tare asked for 0 lbs, a weight-based carrier returned no method and
+// the customer was sent back to the normal checkout.
+//
+$total_weight = $_SESSION['cart']->show_weight();
+$total_count = $_SESSION['cart']->count_contents();
+
 $order = new order();
 $shipping_modules = new shipping();
 

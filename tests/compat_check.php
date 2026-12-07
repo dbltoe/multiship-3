@@ -270,4 +270,16 @@ $ms_src = file_get_contents($catalog . 'includes/classes/class.multiship.php');
 check(preg_match_all('/=\s*new\s+order_total\s*[;(]/', $ms_src) === 1, 'class.multiship.php creates order_total exactly once');
 check(strpos($ms_src, 'if ($order_total_modules === null) {') !== false && strpos($ms_src, '$GLOBALS[$ot_class] = new $ot_class();') !== false, 'later addresses get fresh order-total module objects, not a new order_total');
 
+// -----
+// 7. v3.0.7: the address page gives core's shipping class the cart's weight and item count
+// before its first quote. Without them a store with no tare asked a weight-based carrier to
+// price 0 lbs, no method came back and the page declined the split (found on a live store
+// with USPS and both tare settings at 0:0, 2026-12-07).
+//
+$grid_src = file_get_contents($catalog . 'includes/modules/pages/checkout_multiship/header_php.php');
+$weight_at = strpos($grid_src, "\$total_weight = \$_SESSION['cart']->show_weight();");
+$count_at = strpos($grid_src, "\$total_count = \$_SESSION['cart']->count_contents();");
+$quote_at = strpos($grid_src, '$shipping_modules->quote(');
+check($weight_at !== false && $count_at !== false && $quote_at !== false && $weight_at < $quote_at && $count_at < $quote_at, 'checkout_multiship sets $total_weight and $total_count before its first shipping quote');
+
 finish();
