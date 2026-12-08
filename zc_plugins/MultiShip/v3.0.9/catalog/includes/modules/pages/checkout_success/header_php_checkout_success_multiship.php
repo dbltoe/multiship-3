@@ -42,7 +42,8 @@ if (!empty($orders_id) && isset($order) && is_object($order)) {
     $multiship = $db->Execute(
         "SELECT orders_multiship_id, orders_id, delivery_name AS name, delivery_company AS company,
                 delivery_street_address AS street_address, delivery_suburb as suburb,
-                delivery_city as city, delivery_postcode as postcode, delivery_country as country,
+                delivery_city as city, delivery_state as state, delivery_postcode as postcode,
+                delivery_country as country,
                 delivery_address_format_id as format_id, orders_status, content_type
            FROM " . TABLE_ORDERS_MULTISHIP . "
           WHERE orders_id = $multiship_orders_id"
@@ -77,7 +78,9 @@ if (!empty($orders_id) && isset($order) && is_object($order)) {
 
             $currentInfo = [];
             $currentInfo['delivery'] = $multiship->fields;
-            $currentInfo['address'] = zen_address_format($currentInfo['delivery']['format_id'], $currentInfo['delivery'], false, '', ', ');
+            // v3.0.9: the saved order has the name as one field, so the address format's
+            // "first name, space, last name" leaves a space before the separator; take it out.
+            $currentInfo['address'] = preg_replace('/\s+,/', ',', zen_address_format($currentInfo['delivery']['format_id'], $currentInfo['delivery'], false, '', ', '));
 
             $currentInfo['products'] = [];
             foreach ($order->products as $line => $product) {

@@ -292,4 +292,23 @@ check(strpos($ms_src, 'public function getShippingTaxTotal(): float') !== false,
 check(substr_count($ms_src, "\$order->info['shipping_tax'] = \$this->getShippingTaxTotal();") === 2, 'the parent order is given that shipping tax where its totals are set and inside ot_shipping');
 check(preg_match('/info\[\'shipping_tax\'\]\s*\+=/', $ms_src) === 0, 'the parent order\'s shipping tax is never accumulated');
 
+// -----
+// 9. v3.0.9: the two storefront pages that rebuild a sub-order's address from the saved order
+// read its state, and every one-line address has the space before the comma taken out (the
+// saved name is one field, so the format's "$firstname $lastname" leaves a trailing space).
+//
+foreach (['checkout_success/header_php_checkout_success_multiship.php', 'account_history_info/header_php_account_history_info_multiship.php'] as $page_file) {
+    $page_src = file_get_contents($catalog . 'includes/modules/pages/' . $page_file);
+    check(strpos($page_src, 'delivery_state as state') !== false, basename($page_file) . ' reads the sub-order\'s state');
+    check(strpos($page_src, "preg_replace('/\\s+,/', ',', zen_address_format(") !== false, basename($page_file) . ' takes the space out before the comma');
+}
+$one_line = 0;
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($ver_dir, FilesystemIterator::SKIP_DOTS));
+foreach ($it as $file) {
+    if ($file->getExtension() === 'php') {
+        $one_line += preg_match_all('/(?<!preg_replace\(\'\/\\\\s\+,\/\', \',\', )zen_address_format\([^;]*?, false, \'\', \', \'\)/', file_get_contents($file->getPathname()));
+    }
+}
+check($one_line === 0, 'no one-line address is printed without that space taken out');
+
 finish();

@@ -24,7 +24,7 @@ unset($products_info);
 
 $multiship = $db->Execute(
     "SELECT orders_multiship_id, orders_id, delivery_name AS name, delivery_company AS company, delivery_street_address AS street_address, 
-            delivery_suburb as suburb, delivery_city as city, delivery_postcode as postcode, delivery_country as country, 
+            delivery_suburb as suburb, delivery_city as city, delivery_state as state, delivery_postcode as postcode, delivery_country as country, 
             delivery_address_format_id as format_id, orders_status, content_type 
       FROM " . TABLE_ORDERS_MULTISHIP . " 
      WHERE orders_id = $order_id"
@@ -37,7 +37,8 @@ while (!$multiship->EOF) {
     $currentInfo = array();
     $currentInfo['delivery'] = $multiship->fields;
     $currentInfo['products'] = $order->products;
-    $currentInfo['address'] = zen_address_format($currentInfo['delivery']['format_id'], $currentInfo['delivery'], false, '', ', ');
+    // v3.0.9: the name is one field here, which leaves a space before the separator; take it out.
+    $currentInfo['address'] = preg_replace('/\s+,/', ',', zen_address_format($currentInfo['delivery']['format_id'], $currentInfo['delivery'], false, '', ', '));
 
     $totals = $db->Execute(
         "SELECT * 

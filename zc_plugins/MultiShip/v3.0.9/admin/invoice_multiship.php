@@ -180,7 +180,7 @@ foreach ($order->info['multiship_info'] as $multiship_id => $multiship_info) {
     $no_tax_collected = ($taxable_check->EOF || $taxable_check->fields['value'] == 0);
 ?>
   <tr class="dataTableHeadingRow">
-    <td class="separator-row"><?php echo MULTISHIP_SHIPPED_TO . zen_address_format($multiship_info['info']['address_format_id'], $multiship_info['info'], false, '', ', '); ?></td>
+    <td class="separator-row"><?php echo MULTISHIP_SHIPPED_TO . preg_replace('/\s+,/', ',', zen_address_format($multiship_info['info']['address_format_id'], $multiship_info['info'], false, '', ', ')); ?></td>
   </tr>
   
   <tr>

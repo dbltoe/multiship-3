@@ -1,6 +1,6 @@
 # Multiple Ship-To Addresses
 
-Version 3.0.8 · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
+Version 3.0.9 · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
 
 One order, two or more delivery addresses: each address quoted, taxed, tracked and status-updated on its own, while the customer pays once.
 
@@ -111,7 +111,7 @@ When a customer has placed an order with *Multiple Ship-To Addresses*, that orde
 There are no core-file overwrites and no template overrides. You should still back up your database and files before installing anything, but there is nothing to merge.
 
 1. Unzip the plugin's package.
-2. Copy the `zc_plugins/MultiShip` folder into your store's `zc_plugins` directory, so that you end up with `/zc_plugins/MultiShip/v3.0.8/` containing `manifest.php`. Nothing goes anywhere else — do not copy anything into `/includes/` or into your admin directory.
+2. Copy the `zc_plugins/MultiShip` folder into your store's `zc_plugins` directory, so that you end up with `/zc_plugins/MultiShip/v3.0.9/` containing `manifest.php`. Nothing goes anywhere else — do not copy anything into `/includes/` or into your admin directory.
 3. Sign in to your Zen Cart admin and go to *Modules → Plugin Manager*.
 4. Find **Multiple Ship-To Addresses** in the list and click **Install**. This creates the tables, adds the configuration settings and registers the invoice and packing-slip pages.
 5. Go to *Configuration → Multiple Ship-to Addresses* (or click **Settings** beside the plugin in the Plugin Manager) and review the settings described under Zen Cart Admin Interfaces, above. The defaults are usable as they stand; there is no enable switch to find, because installing the plugin is what enables it.
@@ -167,6 +167,16 @@ This plugin is free. If it has saved you time or money, a donation is always wel
 ## Changelog
 
 File lists in the older entries are marked [+] added, [-] removed, [template] a file in your active template, and [core] a Zen Cart core file.
+
+### v3.0.9
+
+Not released yet.
+
+- **Fixed: the state was missing from each address on a split order's order-received page and on the customer's order history page.** An address showed the city and ZIP code with no state between them. The order itself was saved with the state, and the admin order page, invoice and packing slip showed it; only those two storefront pages left it out.
+- **Fixed: a stray space before the comma after the name** in those one-line addresses, as in "Pat Smith , 12 Main St". The admin order page and the invoice had the same space in their "Shipped to" lines.
+- Nothing changes in the settings.
+
+Upgrading: put the v3.0.9 folder beside the old one and click **Upgrade** in Admin > Modules > Plugin Manager. Your settings and your multiship orders are kept.
 
 ### v3.0.8
 
