@@ -170,7 +170,7 @@ File lists in the older entries are marked [+] added, [-] removed, [template] a 
 
 ### v3.0.9
 
-Not released yet.
+Released 2026-12-07.
 
 - **Fixed: the state was missing from each address on a split order's order-received page and on the customer's order history page.** An address showed the city and ZIP code with no state between them. The order itself was saved with the state, and the admin order page, invoice and packing slip showed it; only those two storefront pages left it out.
 - **Fixed: a stray space before the comma after the name** in those one-line addresses, as in "Pat Smith , 12 Main St". The admin order page and the invoice had the same space in their "Shipped to" lines.
