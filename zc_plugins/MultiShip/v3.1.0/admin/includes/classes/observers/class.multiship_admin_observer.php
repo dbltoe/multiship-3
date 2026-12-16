@@ -149,12 +149,16 @@ class multiship_observer extends base
                 break;
 
             case 'NOTIFY_ADMIN_ORDERS_MENU_LEGEND':
-                $p2 .= ' ' . zen_image(DIR_WS_IMAGES . 'icon_status_blue.gif', TEXT_MULTISHIP_ORDER, 10, 10) . ' ' . TEXT_MULTISHIP_ORDER;
+                // -----
+                // v3.1.0: the marker is drawn in the page. It used to be an image looked
+                // for in the admin's own images folder, where it never was.
+                //
+                $p2 .= ' ' . $this->multishipMarker() . ' ' . TEXT_MULTISHIP_ORDER;
                 break;
                 
             case 'NOTIFY_ADMIN_ORDERS_SHOW_ORDER_DIFFERENCE':
                 if ($this->isMultiShipOrder($p2['orders_id'])) {
-                    $p3 .= zen_image(DIR_WS_IMAGES . 'icon_status_blue.gif', TEXT_MULTISHIP_ORDER, 10, 10) . '&nbsp;';
+                    $p3 .= $this->multishipMarker() . '&nbsp;';
                 }
                 break;
                 
@@ -260,7 +264,7 @@ class multiship_observer extends base
                 $hidden_fields .= zen_draw_hidden_field("multiship_shipping_name[$multiship_id]", $multiship_info['info']['name']);
                 $extra_status_fields[] = array(
                     'label' => array(
-                        'text' => sprintf(MULTISHIP_SUBORDER_STATUS, '<em>' . $multiship_info['info']['name'] . '</em>'),
+                        'text' => sprintf(MULTISHIP_SUBORDER_STATUS, '<em>' . zen_output_string_protected($multiship_info['info']['name']) . '</em>'),
                         'parms' =>  'style="font-weight: 700;"'
                     ),
                     'input' => zen_draw_pull_down_menu("multiship_status[$multiship_id]", $orders_statuses, $multiship_info['info']['orders_status'], 'class="form-control"') . $hidden_fields
@@ -350,5 +354,10 @@ class multiship_observer extends base
     {
         $event_info = ($this->eventID !== '') ? (' (' . $this->eventID . ')') : '';
         throw new \RuntimeException($event_info . ': ' . $message);
+    }
+
+    protected function multishipMarker()
+    {
+        return '<span role="img" aria-label="' . zen_output_string_protected(TEXT_MULTISHIP_ORDER) . '" title="' . zen_output_string_protected(TEXT_MULTISHIP_ORDER) . '" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#1b4f9c"></span>';
     }
 }

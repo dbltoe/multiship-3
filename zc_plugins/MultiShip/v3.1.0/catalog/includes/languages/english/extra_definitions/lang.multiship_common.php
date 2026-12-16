@@ -15,6 +15,12 @@ $multiship_no_ship_alt = 'Cannot be shipped to this address';
 $define = [
     'SHIPPING_TO_MULTIPLE_ADDRESSES' => 'Shipping to multiple addresses, see below.',
 
+    // -----
+    // v3.1.0: shown on the address grid when a customer tried to go on to payment while an
+    // item still had no delivery address.
+    //
+    'ERROR_MULTISHIP_ASSIGN_EVERY_ITEM' => 'Please choose a delivery address for every item before you continue.',
+
 
     // -----
     // Shown on the shopping-cart page when the cart qualifies, the question has not yet

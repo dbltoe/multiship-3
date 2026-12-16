@@ -9,16 +9,17 @@
 //
 if (count($accountHistory) > 0) {
     foreach ($accountHistory as &$currentOrder) {
+        // -----
+        // v3.1.0: the total is left as core formatted it. This used to replace it with the
+        // order's raw figure, so the list showed 137.3193 where every other order showed a price.
+        //
         $check = $db->Execute(
-            "SELECT o.order_total FROM " . TABLE_ORDERS_MULTISHIP . " om
-                INNER JOIN " . TABLE_ORDERS . " o
-                    ON o.orders_id = om.orders_id
-              WHERE om.orders_id = " . $currentOrder['orders_id'] . "
+            "SELECT orders_id FROM " . TABLE_ORDERS_MULTISHIP . "
+              WHERE orders_id = " . (int)$currentOrder['orders_id'] . "
               LIMIT 1"
         );
         if (!$check->EOF) {
             $currentOrder['order_name'] = MULTISHIP_MULTIPLE_ADDRESSES;
-            $currentOrder['order_total'] = $check->fields['order_total'];
         }
     }
 }

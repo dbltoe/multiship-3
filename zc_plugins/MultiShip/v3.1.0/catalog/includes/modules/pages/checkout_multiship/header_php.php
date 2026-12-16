@@ -149,7 +149,10 @@ $shipping_modules = new shipping();
 // A posted method. Mirrors core's handling at checkout_shipping/header_php.php:145-174,
 // including re-quoting the chosen method rather than trusting the posted cost.
 //
-if (isset($_POST['shipping']) && strpos($_POST['shipping'], '_') !== false) {
+// v3.1.0: only a string is a method. A list posted under this name stopped the page with a
+// TypeError.
+//
+if (isset($_POST['shipping']) && is_string($_POST['shipping']) && strpos($_POST['shipping'], '_') !== false) {
     [$multiship_ship_module, $multiship_ship_method] = explode('_', $_POST['shipping']);
     $multiship_quote = $shipping_modules->quote($multiship_ship_method, $multiship_ship_module);
     if (!isset($multiship_quote[0]['error'])
@@ -233,6 +236,11 @@ $_SESSION['cartID'] = $_SESSION['cart']->cartID;
 // is gone. Sending them away would now bounce straight back and would take the address
 // grid, the very thing they need to look at, off the screen.
 //
+// v3.1.0: an address deleted from the address book since it was chosen is dropped first,
+// so its items show as waiting for an address again.
+//
+$_SESSION['multiship']->pruneAddresses();
+
 if (isset($_GET['address_correction'])) {
     $ms_cart = $_SESSION['multiship']->getCart();
     foreach ($ms_cart as $address_id => $info) {
@@ -280,14 +288,51 @@ if (isset($_POST['securityToken'])) {
     // Note the quantity handling above can unset() entries, leaving gaps in the arrays.
     // foreach preserves the original keys, so $_POST['prid'][$i] still pairs correctly.
     //
+    // -----
+    // v3.1.0: the post is checked against the cart and the address book before any of it
+    // is used. The rows used to be taken as sent, so a hand-made post could name a product
+    // the cart does not hold, send more rows than the cart has units, or name an address
+    // that is not the customer's own. Now a row counts only when
+    //
+    // - its address is one of this customer's own address-book entries, and
+    // - its product is in the cart, with a unit of it not yet claimed by an earlier row.
+    //
+    // Anything else is dropped, the same way an unanswered row is, so the grid shows that
+    // unit as still waiting for an address.
+    //
+    $multiship_own_addresses = [];
+    $multiship_address_check = $db->Execute(
+        "SELECT address_book_id
+           FROM " . TABLE_ADDRESS_BOOK . "
+          WHERE customers_id = " . (int)$_SESSION['customer_id']
+    );
+    foreach ($multiship_address_check as $multiship_address_row) {
+        $multiship_own_addresses[(int)$multiship_address_row['address_book_id']] = true;
+    }
+    $multiship_units_left = [];
+    foreach ($_SESSION['cart']->contents as $multiship_cart_prid => $multiship_cart_item) {
+        $multiship_units_left[(string)$multiship_cart_prid] = (int)ceil((float)($multiship_cart_item['qty'] ?? 0));
+    }
+
+    $multiship_posted_addresses = (isset($_POST['address']) && is_array($_POST['address'])) ? $_POST['address'] : [];
+    $multiship_posted_prids = (isset($_POST['prid']) && is_array($_POST['prid'])) ? $_POST['prid'] : [];
     $multiship_chosen_addresses = [];
     $multiship_chosen_prids = [];
-    foreach (($_POST['address'] ?? []) as $i => $posted_address) {
-        if ($posted_address === '' || $posted_address === null) {
+    foreach ($multiship_posted_addresses as $i => $posted_address) {
+        if (!is_string($posted_address) || $posted_address === '' || !ctype_digit($posted_address)) {
             continue;
         }
+        $posted_address = (int)$posted_address;
+        $posted_prid = $multiship_posted_prids[$i] ?? null;
+        if (!is_string($posted_prid) || !isset($multiship_own_addresses[$posted_address])) {
+            continue;
+        }
+        if (empty($multiship_units_left[$posted_prid])) {
+            continue;
+        }
+        $multiship_units_left[$posted_prid]--;
         $multiship_chosen_addresses[] = $posted_address;
-        $multiship_chosen_prids[] = $_POST['prid'][$i];
+        $multiship_chosen_prids[] = $posted_prid;
     }
 
     if ($multiship_chosen_addresses === []) {
@@ -351,6 +396,10 @@ if (isset($_POST['securityToken'])) {
 //
 // Nothing is lost by waiting. The totals are needed when the customer leaves for payment,
 // and Continue only appears once every item has an address.
+//
+// v3.1.0: a selection can be complete enough for this and still leave units without an
+// address. That is caught when the customer leaves: the observer sends anyone who reaches
+// payment, confirmation or the order itself with an unassigned unit back to this page.
 //
 if ($_SESSION['multiship']->isSelected()) {
     $_SESSION['multiship']->checkoutInitialize();

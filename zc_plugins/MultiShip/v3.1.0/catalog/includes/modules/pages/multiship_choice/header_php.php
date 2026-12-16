@@ -33,6 +33,15 @@ if ($_SESSION['cart']->count_contents() <= 0) {
     zen_redirect(zen_href_link(FILENAME_SHOPPING_CART));
 }
 
+// -----
+// v3.1.0: the question is for a customer who is logged in, as the address grid and the
+// new-address page already required.
+//
+if (empty($_SESSION['customer_id'])) {
+    $_SESSION['navigation']->set_snapshot(['mode' => 'SSL', 'page' => FILENAME_CHECKOUT_SHIPPING]);
+    zen_redirect(zen_href_link(FILENAME_LOGIN, '', 'SSL'));
+}
+
 if (!isset($_SESSION['multiship'])) {
     zen_redirect(zen_href_link(FILENAME_CHECKOUT_SHIPPING, '', 'SSL'));
 }

@@ -1,6 +1,6 @@
 # Multiple Ship-To Addresses
 
-Version 3.0.9 · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
+Version 3.1.0 · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
 
 One order, two or more delivery addresses: each address quoted, taxed, tracked and status-updated on its own, while the customer pays once.
 
@@ -111,7 +111,7 @@ When a customer has placed an order with *Multiple Ship-To Addresses*, that orde
 There are no core-file overwrites and no template overrides. You should still back up your database and files before installing anything, but there is nothing to merge.
 
 1. Unzip the plugin's package.
-2. Copy the `zc_plugins/MultiShip` folder into your store's `zc_plugins` directory, so that you end up with `/zc_plugins/MultiShip/v3.0.9/` containing `manifest.php`. Nothing goes anywhere else — do not copy anything into `/includes/` or into your admin directory.
+2. Copy the `zc_plugins/MultiShip` folder into your store's `zc_plugins` directory, so that you end up with `/zc_plugins/MultiShip/v3.1.0/` containing `manifest.php`. Nothing goes anywhere else — do not copy anything into `/includes/` or into your admin directory.
 3. Sign in to your Zen Cart admin and go to *Modules → Plugin Manager*.
 4. Find **Multiple Ship-To Addresses** in the list and click **Install**. This creates the tables, adds the configuration settings and registers the invoice and packing-slip pages.
 5. Go to *Configuration → Multiple Ship-to Addresses* (or click **Settings** beside the plugin in the Plugin Manager) and review the settings described under Zen Cart Admin Interfaces, above. The defaults are usable as they stand; there is no enable switch to find, because installing the plugin is what enables it.
@@ -157,6 +157,10 @@ Each is described, with its cause, in the sections above.
 
 The architecture notes and store-owner notes are in the `docs` folder of the GitHub repository.
 
+## Credits
+
+Multiple Ship-To Addresses was created by lat9 (Vinos de Frutas Tropicales), who wrote and maintained it through v2.x. Her copyright lines remain in the files that carry her work.
+
 ## Donations
 
 This plugin is free. If it has saved you time or money, a donation is always welcome.
@@ -167,6 +171,21 @@ This plugin is free. If it has saved you time or money, a donation is always wel
 ## Changelog
 
 File lists in the older entries are marked [+] added, [-] removed, [template] a file in your active template, and [core] a Zen Cart core file.
+
+### v3.1.0
+
+Released 2026-12-16.
+
+- **Fixed: the order history list showed a split order's total as an unformatted number**, such as 137.3193, where every other order showed a price. The order's own page was right.
+- **Fixed: the marker for a split order on the admin orders list was a broken image.** It is now drawn in the page, so there is no image file to find.
+- **Checkout on a split order is stricter about what it accepts.** The address grid now checks each row against the cart and the customer's own address book, and checkout continues only when every item has a delivery address. A customer who goes on too early is returned to the grid with a reminder. An address deleted from the address book after it was chosen is dropped, and its items wait for a new one.
+- The "Shipping to multiple addresses?" page now asks a visitor to log in first, as the address grid already did.
+- The delivery name in the sub-order status label on the admin order page is now escaped like the rest of the page.
+- The split invoice and packing slip no longer log a warning for a status-history entry whose order status has since been deleted.
+- The readme has a Credits section naming lat9, the plugin's original author.
+- Nothing changes in the settings.
+
+Upgrading: put the v3.1.0 folder beside the old one and click **Upgrade** in Admin > Modules > Plugin Manager. Your settings and your multiship orders are kept.
 
 ### v3.0.9
 

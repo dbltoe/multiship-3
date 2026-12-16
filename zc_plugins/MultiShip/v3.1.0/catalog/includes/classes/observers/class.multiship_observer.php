@@ -44,6 +44,8 @@ class multiship_observer extends base
                     /* page header_php.php's */
                     'NOTIFY_HEADER_END_CHECKOUT_PROCESS',
                     'NOTIFY_HEADER_START_CHECKOUT_PAYMENT',
+                    'NOTIFY_HEADER_START_CHECKOUT_CONFIRMATION',
+                    'NOTIFY_HEADER_START_CHECKOUT_PROCESS',
                     
                     /* /includes/modules[/YOUR_TEMPLATE]/checkout_process.php */
                     'NOTIFY_CHECKOUT_PROCESS_AFTER_ORDER_TOTALS_PROCESS',
@@ -166,7 +168,18 @@ class multiship_observer extends base
                 }
                 break;
 
+            // -----
+            // v3.1.0: nobody goes past the address grid with a unit that has no address.
+            // The grid hides its Continue link until every row is answered, but the payment
+            // page opens for anyone who asks for it by name.
+            //
+            case 'NOTIFY_HEADER_START_CHECKOUT_CONFIRMATION':
+            case 'NOTIFY_HEADER_START_CHECKOUT_PROCESS':
+                $this->requireEveryUnitAssigned();
+                break;
+
             case 'NOTIFY_HEADER_START_CHECKOUT_PAYMENT':
+                $this->requireEveryUnitAssigned();
                 // -----
                 // The bounce back to checkout_shipping is gone, and it was hurting the wrong
                 // customers.
@@ -351,6 +364,18 @@ class multiship_observer extends base
     // Only the template chosen for this one page is affected; every other page, and a
     // single-address order on this page, falls through untouched.
     //
+    protected function requireEveryUnitAssigned()
+    {
+        if (!$_SESSION['multiship']->isSelected() || $_SESSION['multiship']->everyUnitAssigned()) {
+            return;
+        }
+        $_SESSION['multiship']->debugNote('checkout stopped: a unit in the cart has no delivery address; returning to the address grid.');
+        if (defined('ERROR_MULTISHIP_ASSIGN_EVERY_ITEM') && !empty($GLOBALS['messageStack']) && is_object($GLOBALS['messageStack'])) {
+            $GLOBALS['messageStack']->add_session('multiship', ERROR_MULTISHIP_ASSIGN_EVERY_ITEM, 'caution');
+        }
+        zen_redirect(zen_href_link(FILENAME_CHECKOUT_MULTISHIP, '', 'SSL'));
+    }
+
     protected function setMultishipHistoryTemplate(&$body_code)
     {
         global $current_page_base, $template, $is_multiship_order;

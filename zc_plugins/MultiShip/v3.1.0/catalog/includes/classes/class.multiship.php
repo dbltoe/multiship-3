@@ -445,6 +445,73 @@ class multiship extends base
     // -----
     // How many distinct addresses this order is going to, for telling the customer so.
     //
+    // -----
+    // v3.1.0: forget any chosen address that is no longer in the customer's address book.
+    //
+    // An order built for an address that does not exist stopped part-way with a database
+    // error, leaving the order half-made.
+    //
+    public function pruneAddresses()
+    {
+        if (empty($this->cart) || !is_array($this->cart) || empty($_SESSION['customer_id'])) {
+            return;
+        }
+        $own = [];
+        $check = $GLOBALS['db']->Execute(
+            "SELECT address_book_id
+               FROM " . TABLE_ADDRESS_BOOK . "
+              WHERE customers_id = " . (int)$_SESSION['customer_id']
+        );
+        foreach ($check as $row) {
+            $own[(int)$row['address_book_id']] = true;
+        }
+        foreach (array_keys($this->cart) as $address_id) {
+            if (!isset($own[(int)$address_id])) {
+                $this->debugLog("pruneAddresses: address $address_id is not in the customer's address book, dropped.");
+                unset($this->cart[$address_id]);
+            }
+        }
+    }
+
+    // -----
+    // v3.1.0: true only when the address assignments account for the cart exactly: every
+    // unit of every item has an address, and nothing is assigned that the cart does not hold.
+    //
+    // allItemsAssigned() above answers a looser question (at least as many assignments as
+    // physical items) for a message on the payment page. This one guards the money: checkout
+    // may not pass the grid, and an order may not be built, unless it is true.
+    //
+    public function everyUnitAssigned()
+    {
+        $this->pruneAddresses();
+        if (empty($this->cart) || !is_array($this->cart) || !isset($_SESSION['cart']) || !is_object($_SESSION['cart'])) {
+            return false;
+        }
+
+        $assigned = [];
+        foreach ($this->cart as $products) {
+            if (!is_array($products)) {
+                return false;
+            }
+            foreach ($products as $prid => $count) {
+                if ($prid === 'has_physical' || $prid === 'address-error') {
+                    continue;
+                }
+                $prid = (string)$prid;
+                $assigned[$prid] = ($assigned[$prid] ?? 0) + (int)$count;
+            }
+        }
+
+        foreach ($_SESSION['cart']->contents as $prid => $item) {
+            $prid = (string)$prid;
+            if (($assigned[$prid] ?? 0) !== (int)ceil((float)($item['qty'] ?? 0))) {
+                return false;
+            }
+            unset($assigned[$prid]);
+        }
+        return ($assigned === []);
+    }
+
     public function addressCount()
     {
         return (empty($this->cart) || !is_array($this->cart)) ? 0 : count($this->cart);
