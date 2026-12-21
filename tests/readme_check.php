@@ -103,7 +103,7 @@ check(strpos($readme, "\r") === false, 'README.md uses LF line endings');
 check(($readme_lines[0] ?? '') === '# Multiple Ship-To Addresses' && ($readme_lines[1] ?? 'x') === '', 'it opens with the plugin\'s name');
 check(($readme_lines[2] ?? '') === 'Version ' . substr($ver, 1) . ' · Zen Cart 2.0.0 through 3.0.0 · PHP 8.0 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)', 'its second line states version ' . substr($ver, 1) . ', the Zen Cart and PHP range, the license and the author');
 $manifest_src = (string)file_get_contents($ver_dir . '/manifest.php');
-check(strpos($manifest_src, "'zcVersions' => ['v2.0.0', 'v2.0.1', 'v2.1.0', 'v2.2.0', 'v2.2.1', 'v2.2.2', 'v2.3.0', 'v3.0.0'],") !== false, 'the Zen Cart range it states is the manifest\'s (v2.0.0 through v3.0.0)');
+check(strpos($manifest_src, "'zcVersions' => ['v2.0.0', 'v2.0.1', 'v2.0.2', 'v2.1.0', 'v2.1.1', 'v2.2.0', 'v2.2.1', 'v2.2.2', 'v2.2.3', 'v2.3.0', 'v3.0.0'],") !== false, 'the Zen Cart range it states is the manifest\'s (v2.0.0 through v3.0.0)');
 check(preg_match_all('~zc_plugins/MultiShip/(v[0-9.]+)~', $readme, $m) > 0 && array_unique($m[1]) === [$ver], 'every path it quotes uses this version folder');
 check(preg_match_all('/^## /m', $readme) >= 10, 'it has at least 10 sections');
 check(strpos($readme, 'Once it\'s installed, a superuser can open this guide from the **ReadMe** button in Plugin Manager.') !== false, 'it says where the guide is found once installed');
